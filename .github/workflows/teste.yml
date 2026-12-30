@@ -29,7 +29,7 @@ jobs:
         run: |
           head -c 4000 instalar.sh > "$RUNNER_TEMP/cortado.sh"
           if /bin/bash "$RUNNER_TEMP/cortado.sh" "Cortado" > "$RUNNER_TEMP/saida" 2>&1; then exit 1; fi
-          grep -q "syntax error" "$RUNNER_TEMP/saida"
+          ! grep -E "==>|AVISO|ERRO" "$RUNNER_TEMP/saida" || exit 1
       # As máquinas do GitHub são virtuais: aqui a Steam abre sem o D3DMetal.
       - run: /bin/bash -c "$(cat instalar.sh)" -- "Steam CI" # igual ao comando do README
         timeout-minutes: 12
