@@ -1,0 +1,36 @@
+name: Teste
+on:
+  workflow_dispatch:
+  push:
+    paths: [instalar.sh, .github/workflows/teste.yml]
+  pull_request:
+    paths: [instalar.sh, .github/workflows/teste.yml]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: shellcheck instalar.sh
+  instalar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sw_vers; sysctl -n machdep.cpu.brand_string; df -g "$HOME" | tail -1
+      - run: arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+      - run: ./instalar.sh "Steam CI"
+      - name: Conferir o app montado
+        if: always()
+        run: |
+          APP="$HOME/Applications/Sikarugir/Steam CI.app"
+          D3D="$APP/Contents/SharedSupport/renderer/d3dmetal/external/D3DMetal.framework/Versions/A/D3DMetal"
+          [ "$(stat -f %Lp "$APP")" = 700 ]
+          [ -z "$(find "$APP/Contents/SharedSupport/prefix/drive_c/users/Sikarugir" -maxdepth 1 -type l)" ]
+          python3 -c 'import ctypes,sys; ctypes.CDLL(sys.argv[1]); print("D3DMetal carrega")' "$D3D"

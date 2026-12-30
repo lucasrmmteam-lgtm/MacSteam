@@ -21,8 +21,8 @@ erro()  { printf '\nERRO: %s\n' "$*" >&2; exit 1; }
 # --- Requisitos ---------------------------------------------------------
 case "$NOME" in ""|.*|*/*|*:*) erro "nome de app inválido: '$NOME'";; esac
 [ "$(uname -m)" = arm64 ] || erro "precisa de um Mac com Apple Silicon (M1 ou mais novo)."
-IFS=. read -r MAIOR MENOR _ <<< "$(sw_vers -productVersion).0"
-{ [ "$MAIOR" -gt 14 ] || { [ "$MAIOR" -eq 14 ] && [ "$MENOR" -ge 6 ]; }; } || erro "precisa do macOS 14.6 ou mais novo."
+MACOS=$(sw_vers -productVersion)
+[ "${MACOS%%.*}" -ge 15 ] || erro "precisa do macOS 15 ou mais novo (exigência do D3DMetal da Apple)."
 arch -x86_64 /usr/bin/true 2>/dev/null || erro "falta o Rosetta. Instale com: softwareupdate --install-rosetta"
 [ ! -e "$APP" ] || erro "já existe: $APP"
 # O launcher do Sikarugir espera qualquer Wine do Mac fechar antes de encerrar.
@@ -47,7 +47,7 @@ trap limpar EXIT
 trap 'exit 130' INT TERM
 
 baixar() { # url destino sha256
-  curl -fL --retry 5 --progress-bar -o "$2" "$1" || erro "falha ao baixar $1"
+  curl -fL --proto '=https' --retry 5 --progress-bar -o "$2" "$1" || erro "falha ao baixar $1"
   [ "$(shasum -a 256 "$2" | cut -d' ' -f1)" = "$3" ] || erro "a assinatura de $1 não confere."
 }
 
@@ -62,13 +62,14 @@ rodar() { # segundos argumentos...: executa o app e espera ele terminar
 passo "Baixando o Wine e o modelo de app (270 MB)"
 baixar "$MOTOR_URL" "$TMP/motor.tar.xz" "$MOTOR_SHA"
 baixar "$MODELO_URL" "$TMP/modelo.tar.xz" "$MODELO_SHA"
-curl -fL --retry 5 -sS -o "$TMP/SteamSetup.exe" "$STEAM_URL" || erro "falha ao baixar a Steam."
+curl -fL --proto '=https' --retry 5 -sS -o "$TMP/SteamSetup.exe" "$STEAM_URL" || erro "falha ao baixar a Steam."
 
 passo "Montando $NOME.app"
 tar -xf "$TMP/motor.tar.xz" -C "$TMP"
 tar -xf "$TMP/modelo.tar.xz" -C "$TMP"
 CRIADO=1
 mv "$TMP/$MODELO.app" "$APP"
+chmod 700 "$APP"  # vai guardar a sessão da Steam: só o dono pode ler
 mv "$TMP/wswine.bundle" "$APP/Contents/SharedSupport/wine"
 
 PLIST="$APP/Contents/Info.plist"
@@ -111,10 +112,10 @@ LOG="$STEAM/logs/bootstrap_log.txt"
 falhas() { if [ -f "$LOG" ]; then grep -c "Repeatedly failed" "$LOG" || true; else echo 0; fi; }
 completar_pacotes() {
   mkdir -p "$STEAM/package"
-  grep -oE 'https://[A-Za-z0-9./_-]+\.zip[A-Za-z0-9._-]*' "$LOG" | sort -u | while IFS= read -r url; do
+  grep -oE 'https://[a-z0-9.-]+\.steamstatic\.com/[A-Za-z0-9./_-]+\.zip[A-Za-z0-9._-]*' "$LOG" | sort -u | while IFS= read -r url; do
     destino="$STEAM/package/${url##*/}"
     [ -f "$destino" ] && continue
-    curl -fL --retry 5 -sS -o "$TMP/pacote" "$url" && mv "$TMP/pacote" "$destino" || true
+    curl -fL --proto '=https' --retry 5 -sS -o "$TMP/pacote" "$url" && mv "$TMP/pacote" "$destino" || true
   done
 }
 

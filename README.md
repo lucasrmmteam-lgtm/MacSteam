@@ -9,12 +9,13 @@ Quem faz a parte difícil é o [Sikarugir](https://github.com/Sikarugir-App/Sika
 - **Risco de ban.** Jogos online com anti-cheat podem não abrir ou punir a conta. No começo de 2025, a NetEase baniu por engano jogadores de Marvel Rivals no Mac e no Linux, e [depois reverteu](https://appleinsider.com/articles/25/01/04/netease-reverses-bans-on-macos-linux-players-of-marvel-rivals). Este projeto não burla anti-cheat, e pedidos para isso não serão aceitos.
 - **Nem todo jogo funciona.** Veja a lista de testados abaixo.
 - **Não é isolado.** Os programas de Windows conseguem ler o disco do Mac pela unidade `Z:`. Instale só o que você confia.
+- **Tem prazo.** Depende do Rosetta, que a Apple [mantém completo só até o macOS 27](https://appleinsider.com/articles/25/06/10/macos-27-will-be-the-last-operating-system-to-fully-support-rosetta-2). No macOS 28 pode parar de funcionar.
 - **Não é oficial.** Sem vínculo com Valve, Apple, NetEase ou Sikarugir.
 
 ## Requisitos
 
 - Mac com Apple Silicon (M1 ou mais novo)
-- macOS 14.6 ou mais novo
+- macOS 15 ou mais novo (exigência do D3DMetal da Apple)
 - Rosetta: `softwareupdate --install-rosetta`
 - 10 GB livres, fora o espaço dos jogos
 - Nenhum outro programa de Windows aberto durante a instalação (Wine, CrossOver)
@@ -62,6 +63,14 @@ O jogo está preparando os gráficos (shaders). As próximas são mais rápidas.
 
 **Download lento**
 Veja se a Steam do Mac não está baixando algo ao mesmo tempo.
+
+## Segurança
+
+- O Wine e o modelo de app têm versão fixa e só são usados se o SHA-256 conferir.
+- O instalador da Steam vem do servidor da Valve por HTTPS, mas sem SHA-256 fixo, porque a Valve pode atualizá-lo.
+- O script não usa `sudo` e não desliga proteções do macOS.
+- O app montado só pode ser lido pelo seu usuário do Mac.
+- Wine e Sikarugir não são autenticados pela Apple. Usar este projeto é confiar neles.
 
 ## Desinstalar
 
