@@ -26,6 +26,9 @@ MACOS=$(sw_vers -productVersion)
 arch -x86_64 /usr/bin/true 2>/dev/null || erro "falta o Rosetta. Instale com: softwareupdate --install-rosetta"
 [ ! -e "$APP" ] || erro "já existe: $APP"
 # O launcher do Sikarugir espera qualquer Wine do Mac fechar antes de encerrar.
+# MACSTEAM_D3DMETAL=0 existe só para o teste no GitHub, que roda em máquina virtual.
+D3D=${MACSTEAM_D3DMETAL:-1}
+[ "$D3D" = 0 ] || [ "$(sysctl -n kern.hv_vmm_present 2>/dev/null)" != 1 ] || erro "não funciona em máquina virtual (o D3DMetal da Apple exige um Mac de verdade)."
 ! pgrep -x wineserver >/dev/null || erro "há outro programa de Windows aberto (Wine, CrossOver...). Feche-o e tente de novo."
 mkdir -p "$PASTA"
 LIVRE=$(df -g "$PASTA" | awk 'NR==2 {print $4}')
@@ -78,7 +81,7 @@ STEAM="$DISCO/Program Files (x86)/Steam"
 ajustar() { plutil -replace "$1" "$2" "$3" "$PLIST"; }
 ajustar CFBundleName -string "$NOME"
 ajustar CFBundleIdentifier -string "com.SikarugirNavyWrapper.$(printf %s "$NOME" | shasum | cut -c1-12)"
-ajustar D3DMETAL -integer 1
+ajustar D3DMETAL -integer "$D3D"
 ajustar "Symlinks In User Folder" -integer 0
 
 passo "Criando o ambiente Windows (cerca de 1 minuto)"
@@ -123,9 +126,13 @@ passo "Abrindo a Steam e atualizando (alguns minutos)"
 for tentativa in 1 2 3 4; do
   ANTES=$(falhas)
   open "$APP"
+  PARADA=0
   for ((i = 0; i < 900; i++)); do
     if grep -q "Starting message loop" "$STEAM/logs/webhelper.txt" 2>/dev/null; then PRONTO=1; break; fi
     [ "$(falhas)" = "$ANTES" ] || break
+    # Atualizada, mas sem janela: algo travou, e baixar de novo não resolve.
+    if tail -n 1 "$LOG" 2>/dev/null | grep -q "Verification complete"; then PARADA=$((PARADA + 1)); else PARADA=0; fi
+    [ "$PARADA" -lt 180 ] || erro "a Steam foi instalada, mas não abriu em 3 minutos."
     sleep 1
   done
   [ "$PRONTO" = 0 ] || break

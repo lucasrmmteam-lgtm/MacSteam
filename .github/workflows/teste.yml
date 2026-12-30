@@ -25,8 +25,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sw_vers; sysctl -n machdep.cpu.brand_string; df -g "$HOME" | tail -1
       - run: arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+      # As máquinas do GitHub são virtuais: aqui a Steam abre sem o D3DMetal.
       - run: ./instalar.sh "Steam CI"
-        timeout-minutes: 6
+        timeout-minutes: 8
+        env:
+          MACSTEAM_D3DMETAL: 0
       - name: Diagnóstico
         if: failure() || cancelled()
         run: |

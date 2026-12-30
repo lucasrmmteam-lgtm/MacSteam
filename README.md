@@ -16,6 +16,7 @@ Quem faz a parte difícil é o [Sikarugir](https://github.com/Sikarugir-App/Sika
 
 - Mac com Apple Silicon (M1 ou mais novo)
 - macOS 15 ou mais novo (exigência do D3DMetal da Apple)
+- Um Mac de verdade: em máquina virtual o D3DMetal se recusa a abrir
 - Rosetta: `softwareupdate --install-rosetta`
 - 10 GB livres, fora o espaço dos jogos
 - Nenhum outro programa de Windows aberto durante a instalação (Wine, CrossOver)
