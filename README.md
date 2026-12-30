@@ -26,7 +26,7 @@ Para abrir depois, procure por **Steam Windows** no Spotlight. O app fica em `~/
 |---|---|---|
 | Apple Silicon (M1 ou mais novo) | 15, 26 e 27 | **Recomendado.** DirectX 11 e 12 |
 | Apple Silicon (M1 ou mais novo) | 14.6 ou mais novo | Deve funcionar, mas ninguém testou |
-| Intel | 14.6 ou mais novo | Experimental: até DirectX 11 |
+| Intel | qualquer um | Não funciona: testamos, e a Steam não instala |
 | Máquina virtual | qualquer um | Não funciona |
 
 Você também precisa de 10 GB livres, fora os jogos, e de fechar outros programas de Windows (Wine, CrossOver) durante a instalação. Se faltar o Rosetta, o script instala, e a Apple pede para você aceitar a licença.
@@ -35,7 +35,7 @@ Você também precisa de 10 GB livres, fora os jogos, e de fechar outros program
 <summary>O que foi testado de verdade</summary>
 
 - **Jogo rodando:** só no M5 Max com macOS 27.
-- **Instalação até a Steam abrir:** M5 Max com macOS 27 e, a cada mudança no script, Macs virtuais do GitHub com macOS 15 e 26, Apple Silicon e Intel. Esses virtuais não testam jogos nem o D3DMetal.
+- **Instalação até a Steam abrir:** M5 Max com macOS 27 e, a cada mudança no script, Macs virtuais do GitHub com macOS 15 e 26. Esses virtuais não testam jogos nem o D3DMetal.
 
 </details>
 

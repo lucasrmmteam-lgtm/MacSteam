@@ -26,21 +26,16 @@ IFS=. read -r MAIOR MENOR _ <<< "$MACOS.0"
 [ "$MAIOR" -gt 14 ] || { [ "$MAIOR" = 14 ] && [ "$MENOR" -ge 6 ]; } || erro "precisa do macOS 14.6 ou mais novo (este é o $MACOS)."
 [ "$MAIOR" -gt 14 ] || echo "AVISO: no macOS 14 ninguém testou ainda, e a Apple recomenda o 15 para jogos."
 [ "$MAIOR" -lt 28 ] || echo "AVISO: o macOS 28 reduz o Rosetta, e isto pode não funcionar."
-if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then
-  D3D=1
-  if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
-    passo "Instalando o Rosetta, da Apple (ela pede para você aceitar a licença)"
-    softwareupdate --install-rosetta || true
-    arch -x86_64 /usr/bin/true 2>/dev/null || erro "falta o Rosetta. Instale com: softwareupdate --install-rosetta"
-  fi
-else
-  D3D=0
-  echo "AVISO: Mac com Intel é experimental: só jogos até DirectX 11, sem o D3DMetal da Apple."
+[ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] || erro "não funciona em Mac com Intel: precisa de Apple Silicon (M1 ou mais novo)."
+if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+  passo "Instalando o Rosetta, da Apple (ela pede para você aceitar a licença)"
+  softwareupdate --install-rosetta || true
+  arch -x86_64 /usr/bin/true 2>/dev/null || erro "falta o Rosetta. Instale com: softwareupdate --install-rosetta"
 fi
 [ ! -e "$APP" ] || erro "já existe: $APP"
 # O launcher do Sikarugir espera qualquer Wine do Mac fechar antes de encerrar.
 # MACSTEAM_D3DMETAL=0 existe só para o teste no GitHub, que roda em máquina virtual.
-D3D=${MACSTEAM_D3DMETAL:-$D3D}
+D3D=${MACSTEAM_D3DMETAL:-1}
 [ "$D3D" = 0 ] || [ "$(sysctl -n kern.hv_vmm_present 2>/dev/null)" != 1 ] || erro "não funciona em máquina virtual (o D3DMetal da Apple exige um Mac de verdade)."
 ! pgrep -x wineserver >/dev/null || erro "há outro programa de Windows aberto (Wine, CrossOver...). Feche-o e tente de novo."
 mkdir -p "$PASTA"

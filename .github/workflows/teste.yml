@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26, macos-15-intel, macos-26-intel]
+        os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -56,4 +56,4 @@ jobs:
           D3D="$APP/Contents/SharedSupport/renderer/d3dmetal/external/D3DMetal.framework/Versions/A/D3DMetal"
           [ "$(stat -f %Lp "$APP")" = 700 ]
           [ -z "$(find "$APP/Contents/SharedSupport/prefix/drive_c/users/Sikarugir" -maxdepth 1 -type l)" ]
-          [ "$(uname -m)" = x86_64 ] || python3 -c 'import ctypes,sys; ctypes.CDLL(sys.argv[1]); print("D3DMetal carrega")' "$D3D"
+          python3 -c 'import ctypes,sys; ctypes.CDLL(sys.argv[1]); print("D3DMetal carrega")' "$D3D"
