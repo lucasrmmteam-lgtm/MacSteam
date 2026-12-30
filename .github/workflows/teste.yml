@@ -2,9 +2,9 @@ name: Teste
 on:
   workflow_dispatch:
   push:
-    paths: [instalar.sh, .github/workflows/teste.yml]
+    paths: [instalar.sh, app/**, .github/workflows/teste.yml]
   pull_request:
-    paths: [instalar.sh, .github/workflows/teste.yml]
+    paths: [instalar.sh, app/**, .github/workflows/teste.yml]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: shellcheck instalar.sh
+      - run: shellcheck instalar.sh app/montar.sh
   instalar:
     strategy:
       fail-fast: false
@@ -57,3 +57,60 @@ jobs:
           [ "$(stat -f %Lp "$APP")" = 700 ]
           [ -z "$(find "$APP/Contents/SharedSupport/prefix/drive_c/users/Sikarugir" -maxdepth 1 -type l)" ]
           python3 -c 'import ctypes,sys; ctypes.CDLL(sys.argv[1]); print("D3DMetal carrega")' "$D3D"
+
+  montar-app:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: app/montar.sh "$(cat app/versao)" "$RUNNER_TEMP/saida"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MacSteam.dmg
+          path: ${{ runner.temp }}/saida/MacSteam.dmg
+          retention-days: 7
+
+  # Testa o mesmo .dmg que é publicado.
+  app:
+    needs: montar-app
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: MacSteam.dmg
+      - name: Copiar o app do .dmg
+        run: |
+          mkdir fotos
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/dmg" MacSteam.dmg
+          ditto "$RUNNER_TEMP/dmg/MacSteam.app" /Applications/MacSteam.app
+          codesign --verify --strict /Applications/MacSteam.app
+      - name: Fotos da pergunta e do erro
+        run: |
+          fechar() { pkill -f MacSteam.app/Contents/MacOS/applet || true; sleep 2; }
+          open /Applications/MacSteam.app; sleep 10; screencapture -x fotos/pergunta.png
+          pgrep -f MacSteam.app/Contents/MacOS/applet
+          [ ! -e "$HOME/Applications/Sikarugir/Steam Windows.app" ]; fechar
+          open --env MACSTEAM_NOME=.invalido /Applications/MacSteam.app; sleep 10; screencapture -x fotos/erro.png
+          pgrep -f MacSteam.app/Contents/MacOS/applet; fechar
+      - name: Instalar pelo app
+        timeout-minutes: 16
+        run: |
+          open --env MACSTEAM_NOME="Steam CI" --env MACSTEAM_D3DMETAL=0 /Applications/MacSteam.app
+          sleep 20; screencapture -x fotos/progresso.png
+          while pgrep -f MacSteam.app/Contents/MacOS/applet >/dev/null; do sleep 2; done
+          grep -h -E "^(==>|ERRO|A Steam)" "$TMPDIR"tmp.*/MacSteam.log
+          grep -q "Starting message loop" "$HOME/Applications/Sikarugir/Steam CI.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/logs/webhelper.txt"
+          cmp /Applications/MacSteam.app/Contents/Resources/applet.icns "$HOME/Applications/Sikarugir/Steam CI.app/Contents/Resources/Configure.icns"
+      - run: screencapture -x fotos/fim.png
+        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fotos-${{ matrix.os }}
+          path: fotos
+          retention-days: 3

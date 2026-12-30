@@ -1,3 +1,5 @@
+<img src="app/icone.svg" alt="" width="128">
+
 # MacSteam
 
 [![Teste](https://github.com/lucasrmmteam-lgtm/MacSteam/actions/workflows/teste.yml/badge.svg?branch=main)](https://github.com/lucasrmmteam-lgtm/MacSteam/actions/workflows/teste.yml)
@@ -6,19 +8,29 @@
 
 ## Instalar
 
-1. Abra o **Terminal** (aperte `⌘ + espaço`, digite `Terminal` e dê Enter).
-2. Cole esta linha e dê Enter:
+### [⬇️ Baixar o MacSteam.dmg](https://github.com/lucasrmmteam-lgtm/MacSteam/releases/latest/download/MacSteam.dmg)
+
+1. Abra o arquivo baixado e arraste o **MacSteam** para **Applications** (Aplicativos).
+2. Abra o MacSteam. Na primeira vez **o Mac vai bloquear**, porque o app não é registrado na Apple (o registro é pago). Feche o aviso, vá em **Ajustes do Sistema → Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim**.
+3. Clique em **Instalar** e espere alguns minutos. Quando a Steam abrir, entre na sua conta e instale os jogos.
+
+Depois disso, é só abrir o **MacSteam** para entrar na Steam.
+
+<details>
+<summary><b>Prefere o Terminal?</b> Uma linha, sem o bloqueio do Mac</summary>
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://github.com/lucasrmmteam-lgtm/MacSteam/releases/latest/download/instalar.sh)"
 ```
 
-3. Espere alguns minutos. Quando a Steam abrir, entre na sua conta e instale os jogos.
+Para abrir depois, procure por **Steam Windows** no Spotlight.
 
-Para abrir depois, procure por **Steam Windows** no Spotlight. O app fica em `~/Applications/Sikarugir`.
+</details>
+
+A Steam e os jogos ficam em `~/Applications/Sikarugir/Steam Windows.app`.
 
 > [!WARNING]
-> **Jogos online podem dar ban.** Leia [Antes de usar](#antes-de-usar). O comando acima roda um script no seu Mac: se quiser, [leia o código](instalar.sh) antes.
+> **Jogos online podem dar ban.** Leia [Antes de usar](#antes-de-usar). O app e o comando rodam o mesmo script: se quiser, [leia o código](instalar.sh) antes.
 
 ## Funciona no meu Mac?
 
@@ -53,7 +65,7 @@ Você também precisa de 10 GB livres, fora os jogos, e de fechar outros program
 - **Nem todo jogo funciona.** Veja a lista de testados acima.
 - **Não é isolado.** Os programas de Windows conseguem ler o disco do Mac pela unidade `Z:`. Instale só o que você confia.
 - **Tem prazo.** Depende do Rosetta, que a Apple [mantém completo só até o macOS 27](https://appleinsider.com/articles/25/06/10/macos-27-will-be-the-last-operating-system-to-fully-support-rosetta-2). No macOS 28 pode parar de funcionar.
-- **Não é oficial.** Sem vínculo com Valve, Apple, NetEase ou Sikarugir.
+- **Não é oficial.** O ícone é um desenho próprio. Sem vínculo com Valve, Apple, NetEase ou Sikarugir.
 - **Não compartilhe o app montado.** Depois do login, ele guarda a sessão da sua Steam: quem receber uma cópia pode ter acesso à sua conta. Compartilhe só este repositório.
 
 ## Problemas comuns
@@ -80,7 +92,8 @@ Veja se a Steam do Mac não está baixando algo ao mesmo tempo.
 - O instalador da Steam vem do servidor da Valve por HTTPS, mas sem SHA-256 fixo, porque a Valve pode atualizá-lo.
 - O script não usa `sudo` e não desliga proteções do macOS.
 - O app montado só pode ser lido pelo seu usuário do Mac.
-- Wine e Sikarugir não são autenticados pela Apple. Usar este projeto é confiar neles.
+- O `MacSteam.dmg` é montado pelo GitHub a partir deste código ([app/montar.sh](app/montar.sh)). Ele não traz Wine, Steam nem D3DMetal: tudo é baixado na hora da instalação.
+- O MacSteam, o Wine e o Sikarugir não são autenticados pela Apple. Usar este projeto é confiar neles.
 
 ## Outras opções
 
@@ -95,7 +108,7 @@ cd MacSteam
 
 </details>
 
-**Desinstalar:** apague o app em `~/Applications/Sikarugir`. **Os jogos ficam dentro dele e são apagados junto.**
+**Desinstalar:** apague o MacSteam e o app em `~/Applications/Sikarugir`. **Os jogos ficam dentro dele e são apagados junto.**
 
 ## Créditos e licença
 
