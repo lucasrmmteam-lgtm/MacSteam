@@ -51,9 +51,11 @@ LIVRE=$(df -g "$PASTA" | awk 'NR==2 {print $4}')
 TMP=$(mktemp -d)
 PRONTO=0; CRIADO=0
 matar_wine() { "$APP/Contents/MacOS/launcher" WSS-wineserverkill >/dev/null 2>&1 || true; }
+# shellcheck disable=SC2329 # chamada pelo trap
 limpar() {
   set +e; trap '' INT TERM  # a limpeza vai até o fim
   if [ "$PRONTO" = 0 ] && [ "$CRIADO" = 1 ]; then
+    if [ -s "$TMP/launcher.log" ]; then echo "Últimas linhas do Wine:"; tail -n 15 "$TMP/launcher.log"; fi >&2
     echo "Desfazendo a instalação incompleta..." >&2
     matar_wine; sleep 3; rm -rf "$APP"
   fi
