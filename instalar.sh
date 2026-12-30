@@ -135,6 +135,7 @@ completar_pacotes() {
 }
 
 passo "Abrindo a Steam e atualizando (alguns minutos)"
+TRAVADAS=0
 for tentativa in 1 2 3 4; do
   ANTES=$(falhas)
   open "$APP"
@@ -142,12 +143,19 @@ for tentativa in 1 2 3 4; do
   for ((i = 0; i < 900; i++)); do
     if grep -q "Starting message loop" "$STEAM/logs/webhelper.txt" 2>/dev/null; then PRONTO=1; break; fi
     [ "$(falhas)" = "$ANTES" ] || break
-    # Atualizada, mas sem janela: algo travou, e baixar de novo não resolve.
-    if tail -n 1 "$LOG" 2>/dev/null | grep -q "Verification complete"; then PARADA=$((PARADA + 1)); else PARADA=0; fi
-    [ "$PARADA" -lt 180 ] || erro "a Steam foi instalada, mas não abriu em 3 minutos."
+    # Já baixou tudo, mas parou ao reiniciar ou ao abrir a janela. Acontece às vezes.
+    if tail -n 5 "$LOG" 2>/dev/null | grep . | tail -n 1 | grep -qE "Verification complete|Shutdown"; then PARADA=$((PARADA + 1)); else PARADA=0; fi
+    [ "$PARADA" -lt 120 ] || break
     sleep 1
   done
   [ "$PRONTO" = 0 ] || break
+  if [ "$PARADA" -ge 120 ]; then
+    TRAVADAS=$((TRAVADAS + 1))
+    [ "$TRAVADAS" -lt 3 ] || erro "a Steam foi instalada, mas travou 3 vezes ao abrir."
+    echo "A Steam travou ao abrir. Reabrindo..."
+    matar_wine; sleep 5
+    continue
+  fi
   echo "A Steam não terminou de baixar (tentativa $tentativa). Completando os arquivos..."
   matar_wine; sleep 5
   completar_pacotes

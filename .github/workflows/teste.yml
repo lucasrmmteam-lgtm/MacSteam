@@ -20,7 +20,7 @@ jobs:
       matrix:
         os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sw_vers; sysctl -n machdep.cpu.brand_string; df -g "$HOME" | tail -1
@@ -32,7 +32,7 @@ jobs:
           ! grep -E "==>|AVISO|ERRO" "$RUNNER_TEMP/saida" || exit 1
       # As máquinas do GitHub são virtuais: aqui a Steam abre sem o D3DMetal.
       - run: /bin/bash -c "$(cat instalar.sh)" -- "Steam CI" # igual ao comando do README
-        timeout-minutes: 12
+        timeout-minutes: 16
         env:
           MACSTEAM_D3DMETAL: 0
       - name: Diagnóstico
