@@ -59,6 +59,10 @@ Você também precisa de 10 GB livres, fora os jogos, e de fechar outros program
 
 **[Testou outro jogo? Conte aqui](https://github.com/macsteamapp/MacSteam/issues/new?title=Jogo%3A%20&body=Jogo%3A%20%0AModelo%20do%20Mac%3A%20%0AVers%C3%A3o%20do%20macOS%3A%20%0AO%20que%20aconteceu%3A%20)**, funcionando ou não.
 
+**Nem adianta baixar:** Valorant, Fortnite, Call of Duty, Apex Legends, Destiny 2, Rainbow Six Siege, PUBG e o modo online do GTA V. O anti-cheat deles [não aceita esse tipo de programa no Mac](https://macgamefps.com/windows-games-on-mac), e isso não tem conserto por aqui.
+
+**O jogo tem versão para Mac?** Use a Steam de Mac: roda melhor.
+
 ## Antes de usar
 
 - **Risco de ban.** Jogos online com anti-cheat podem não abrir ou punir a conta. No começo de 2025, a NetEase baniu por engano jogadores de Marvel Rivals no Mac e no Linux, e [depois reverteu](https://appleinsider.com/articles/25/01/04/netease-reverses-bans-on-macos-linux-players-of-marvel-rivals). Este projeto não burla anti-cheat, e pedidos para isso não serão aceitos.
@@ -70,15 +74,30 @@ Você também precisa de 10 GB livres, fora os jogos, e de fechar outros program
 
 ## Problemas comuns
 
+**A Steam travou, sumiu ou não abre**
+Abra o MacSteam de novo e clique em **Reiniciar**.
+
+**Erro 0x3008 ou "Unexpected Transport Error"**
+Desligue a VPN, inclusive as que ficam em segundo plano, e reinicie a Steam pelo MacSteam. [Foi o que resolveu](https://github.com/Sikarugir-App/Sikarugir/issues/332) para outras pessoas.
+
+**A Steam diz que está sem conexão logo depois do login**
+Sua conta pode ter aberto em outro lugar, como a Steam de Mac. Feche a outra e reinicie.
+
+**O jogo está lento ou engasgando**
+- Nos primeiros minutos é normal: o Mac está preparando os gráficos.
+- Baixe a resolução e deixe os gráficos no baixo. Se o jogo oferecer **DLSS**, ligue: no Mac ele usa o MetalFX, da Apple.
+- Limite o jogo a 30 ou 60 quadros. Isso ajuda muito no MacBook Air, que não tem ventoinha e perde velocidade quando esquenta.
+- Com 8 GB de memória, feche o navegador e os outros apps. Jogos pesados podem fechar sozinhos.
+- Se piorar com o tempo, feche e abra o jogo.
+
+**Atualizei o macOS e parou de abrir**
+A atualização pode remover o Rosetta. Abra o MacSteam, que ele instala de novo.
+
 **"O Steam precisa estar on-line para atualizar"**
 A Steam desiste de arquivos grandes quando a conexão está lenta. O script tenta completar os arquivos sozinho. Se ainda falhar, desligue a VPN e rode de novo.
 
 **O jogo trava em "conectando-se" no primeiro login**
-Aconteceu com Marvel Rivals. Feche tudo com o comando abaixo, abra o app de novo e, na tela de login, espere um ou dois minutos em outra janela.
-
-```bash
-"$HOME/Applications/Sikarugir/Steam Windows.app/Contents/MacOS/launcher" WSS-wineserverkill
-```
+Aconteceu com Marvel Rivals. Abra o MacSteam, clique em **Reiniciar** e, na tela de login do jogo, espere um ou dois minutos em outra janela.
 
 **A primeira abertura demora**
 O jogo está preparando os gráficos (shaders). As próximas são mais rápidas.

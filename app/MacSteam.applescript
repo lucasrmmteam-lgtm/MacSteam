@@ -6,7 +6,7 @@ on run
 	if not teste then set nome to "Steam Windows"
 	set alvo to (POSIX path of (path to home folder)) & "Applications/Sikarugir/" & nome & ".app"
 	if funciona("test -f " & quoted form of (alvo & "/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steam.exe")) then
-		do shell script "open " & quoted form of alvo
+		abrir(alvo, teste)
 		return
 	end if
 
@@ -48,6 +48,23 @@ on run
 		if button returned of resposta is "Ver registro" then do shell script "open -t " & quoted form of registro
 	end if
 end run
+
+on abrir(alvo, teste)
+	-- Atualizar o macOS pode remover o Rosetta, e sem ele nada abre nem avisa.
+	instalarRosetta()
+	if not funciona("arch -x86_64 /usr/bin/true") then
+		display dialog "A Steam precisa do Rosetta, da Apple, e ele não foi instalado. Confira a internet e abra o MacSteam de novo." buttons {"Fechar"} default button "Fechar" with title "MacSteam" with icon caution
+		return
+	end if
+	-- O Wine aparece como .../wine/lib/wine/../../bin/wineserver.
+	set servidor to quoted form of (alvo & "/Contents/SharedSupport/wine/.*bin/wineserver")
+	if not teste and funciona("pgrep -f " & servidor) then
+		set resposta to display dialog "A Steam já está aberta. Se ela travou ou a janela sumiu, reinicie." & return & return & "Reiniciar fecha também o jogo aberto." buttons {"Reiniciar", "OK"} default button "OK" with title "MacSteam" with icon note
+		if button returned of resposta is "OK" then return
+		funciona(quoted form of (alvo & "/Contents/MacOS/launcher") & " WSS-wineserverkill; for i in $(seq 20); do pgrep -f " & servidor & " || break; sleep 1; done")
+	end if
+	do shell script "open " & quoted form of alvo
+end abrir
 
 on instalarRosetta()
 	if not funciona("[ \"$(sysctl -n hw.optional.arm64)\" = 1 ]") then return -- Intel: o instalar.sh recusa e explica

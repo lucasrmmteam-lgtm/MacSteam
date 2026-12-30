@@ -42,6 +42,8 @@ mkdir -p "$PASTA"
 LIVRE=$(df -g "$PASTA" | awk 'NR==2 {print $4}')
 [ "$LIVRE" -ge 10 ] || erro "precisa de 10 GB livres, fora os jogos (há $LIVRE GB)."
 
+caffeinate -i -w $$ &  # o Mac não dorme no meio da instalação
+
 # --- Limpeza se algo falhar ----------------------------------------------
 TMP=$(mktemp -d)
 PRONTO=0; CRIADO=0
@@ -120,6 +122,16 @@ rm "$DISCO/SteamSetup.exe"
 ajustar "Program Name and Path" -string "/Program Files (x86)/Steam/steam.exe"
 ajustar "Program Flags" -string ""
 
+# Sem estes dois ajustes, jogos com DLSS não oferecem a opção, que no Mac vira MetalFX.
+# https://github.com/Sikarugir-App/Sikarugir/issues/314
+if [ "$D3D" = 1 ]; then
+  ajustar "CLI Custom Commands" -string "export D3DM_ENABLE_METALFX=1"
+  # Aberto, o Wine gravaria por cima do ajuste.
+  for ((i = 0; i < 30; i++)); do pgrep -x wineserver >/dev/null || break; sleep 1; done
+  ! pgrep -x wineserver >/dev/null || { matar_wine; sleep 3; }
+  printf '\n[System\\\\ControlSet001\\\\Services\\\\nvlddmkm\\\\NGXCore]\n"NGXPath"="C:\\\\Windows\\\\System32"\n' >> "$DISCO/../system.reg"
+fi
+
 # --- Primeira atualização da Steam ----------------------------------------
 # Em conexão lenta a Steam desiste de arquivos grandes e diz que "precisa estar
 # on-line". Aqui o curl baixa os pacotes que ela pediu e a Steam confere tudo.
@@ -151,7 +163,7 @@ for tentativa in 1 2 3 4; do
   [ "$PRONTO" = 0 ] || break
   if [ "$PARADA" -ge 120 ]; then
     TRAVADAS=$((TRAVADAS + 1))
-    [ "$TRAVADAS" -lt 3 ] || erro "a Steam foi instalada, mas travou 3 vezes ao abrir."
+    [ "$TRAVADAS" -lt 3 ] || erro "a Steam foi instalada, mas travou 3 vezes ao abrir. Se usa VPN, desligue e tente de novo."
     echo "A Steam travou ao abrir. Reabrindo..."
     matar_wine; sleep 5
     continue
