@@ -63,8 +63,30 @@ on abrir(alvo, teste)
 		if button returned of resposta is "OK" then return
 		funciona(quoted form of (alvo & "/Contents/MacOS/launcher") & " WSS-wineserverkill; for i in $(seq 20); do pgrep -f " & servidor & " || break; sleep 1; done")
 	end if
+	if not teste and querAtualizar() then return
 	do shell script "open " & quoted form of alvo
 end abrir
+
+-- Só avisa e abre o site: nada é trocado sem a pessoa baixar.
+on querAtualizar()
+	set ajuste to "io.github.macsteamapp.macsteam avisarDepoisDe"
+	-- Quem escolhe "Depois" só vê o aviso de novo em 3 dias.
+	if funciona("[ \"$(defaults read " & ajuste & ")\" -gt \"$(date +%s)\" ]") then return false
+	try
+		set versaoAtual to do shell script "defaults read " & quoted form of ((POSIX path of (path to me)) & "Contents/Info") & " CFBundleShortVersionString"
+		set nova to do shell script quoted form of ((POSIX path of (path to me)) & "Contents/Resources/versao-nova.sh") & " " & quoted form of versaoAtual
+	on error
+		return false
+	end try
+	if nova is "" then return false
+	set resposta to display dialog "Saiu o MacSteam " & nova & ". O seu é o " & versaoAtual & "." & return & return & "Baixe no site e arraste para Aplicativos, no lugar do atual. Seus jogos e seu login continuam." buttons {"Depois", "Abrir o site"} default button "Abrir o site" with title "MacSteam" with icon note
+	if button returned of resposta is "Depois" then
+		funciona("defaults write " & ajuste & " -int $(($(date +%s) + 259200))")
+		return false
+	end if
+	do shell script "open https://macsteamapp.github.io"
+	return true
+end querAtualizar
 
 on instalarRosetta()
 	if not funciona("[ \"$(sysctl -n hw.optional.arm64)\" = 1 ]") then return -- Intel: o instalar.sh recusa e explica

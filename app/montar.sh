@@ -8,7 +8,7 @@ APP="$TMP/dmg/MacSteam.app"; PLIST="$APP/Contents/Info.plist"; R="$APP/Contents/
 mkdir -p "$TMP/dmg" "$TMP/i.iconset" "$SAIDA"
 
 osacompile -o "$APP" app/MacSteam.applescript
-install -m 755 instalar.sh "$R/instalar.sh"
+install -m 755 instalar.sh app/versao-nova.sh "$R/"
 
 sips -s format png app/icone.svg --out "$TMP/icone.png" >/dev/null
 for t in 16 32 128 256 512; do

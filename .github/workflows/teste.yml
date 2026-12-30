@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: shellcheck instalar.sh app/montar.sh
+      - run: shellcheck instalar.sh app/montar.sh app/versao-nova.sh
   instalar:
     strategy:
       fail-fast: false
@@ -89,6 +89,11 @@ jobs:
           hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/dmg" MacSteam.dmg
           ditto "$RUNNER_TEMP/dmg/MacSteam.app" /Applications/MacSteam.app
           codesign --verify --strict /Applications/MacSteam.app
+      - name: Aviso de versão nova
+        run: |
+          V=/Applications/MacSteam.app/Contents/Resources/versao-nova.sh
+          [ -n "$("$V" 0.1)" ]; [ -z "$("$V" 999.0)" ]
+          [ -z "$(https_proxy=http://127.0.0.1:1 "$V" 0.1)" ] # sem internet, não avisa nem falha
       - name: Fotos da pergunta e do erro
         run: |
           fechar() { pkill -f MacSteam.app/Contents/MacOS/applet || true; sleep 2; }

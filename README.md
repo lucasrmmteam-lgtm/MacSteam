@@ -112,6 +112,7 @@ Veja se a Steam do Mac não está baixando algo ao mesmo tempo.
 - O script não usa `sudo` e não desliga proteções do macOS.
 - O app montado só pode ser lido pelo seu usuário do Mac.
 - O `MacSteam.dmg` é montado pelo GitHub a partir deste código ([app/montar.sh](app/montar.sh)). Ele não traz Wine, Steam nem D3DMetal: tudo é baixado na hora da instalação.
+- Ao abrir a Steam, o MacSteam pergunta ao GitHub qual é a versão mais nova. Se houver uma, ele avisa e abre o site, mas não troca nada sozinho.
 - O MacSteam, o Wine e o Sikarugir não são autenticados pela Apple. Usar este projeto é confiar neles.
 
 ## Outras opções
