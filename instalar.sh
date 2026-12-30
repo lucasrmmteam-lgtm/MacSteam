@@ -1,0 +1,139 @@
+#!/bin/bash
+# Monta um app de Mac com a Steam de Windows (Wine + D3DMetal, via Sikarugir).
+# Uso: ./instalar.sh ["Nome do App"]
+set -euo pipefail
+
+NOME="${1:-Steam Windows}"
+PASTA="$HOME/Applications/Sikarugir"
+APP="$PASTA/$NOME.app"
+
+# ponytail: versões fixas com SHA-256; para atualizar, troque nome e hash juntos.
+MOTOR_URL="https://github.com/Sikarugir-App/Engines/releases/download/v1.0/WS12WineSikarugir11.0_2.tar.xz"
+MOTOR_SHA="647492514ed09f5e925f4a1c735ea2349586a3302ccf22ccda6ee86ff9f7d486"
+MODELO="Template-1.0.31"
+MODELO_URL="https://github.com/Sikarugir-App/Template/releases/download/v1.0/$MODELO.tar.xz"
+MODELO_SHA="39f8d3ee1bfbb6f106cddef7a6106159b49d4ac5427e7f138f1284e7091a81f5"
+STEAM_URL="https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe"
+
+passo() { printf '\n==> %s\n' "$*"; }
+erro()  { printf '\nERRO: %s\n' "$*" >&2; exit 1; }
+
+# --- Requisitos ---------------------------------------------------------
+case "$NOME" in ""|.*|*/*|*:*) erro "nome de app inválido: '$NOME'";; esac
+[ "$(uname -m)" = arm64 ] || erro "precisa de um Mac com Apple Silicon (M1 ou mais novo)."
+IFS=. read -r MAIOR MENOR _ <<< "$(sw_vers -productVersion).0"
+{ [ "$MAIOR" -gt 14 ] || { [ "$MAIOR" -eq 14 ] && [ "$MENOR" -ge 6 ]; }; } || erro "precisa do macOS 14.6 ou mais novo."
+arch -x86_64 /usr/bin/true 2>/dev/null || erro "falta o Rosetta. Instale com: softwareupdate --install-rosetta"
+[ ! -e "$APP" ] || erro "já existe: $APP"
+# O launcher do Sikarugir espera qualquer Wine do Mac fechar antes de encerrar.
+! pgrep -x wineserver >/dev/null || erro "há outro programa de Windows aberto (Wine, CrossOver...). Feche-o e tente de novo."
+mkdir -p "$PASTA"
+LIVRE=$(df -g "$PASTA" | awk 'NR==2 {print $4}')
+[ "$LIVRE" -ge 10 ] || erro "precisa de 10 GB livres, fora os jogos (há $LIVRE GB)."
+
+# --- Limpeza se algo falhar ----------------------------------------------
+TMP=$(mktemp -d)
+PRONTO=0; CRIADO=0
+matar_wine() { "$APP/Contents/MacOS/launcher" WSS-wineserverkill >/dev/null 2>&1 || true; }
+limpar() {
+  set +e; trap '' INT TERM  # a limpeza vai até o fim
+  if [ "$PRONTO" = 0 ] && [ "$CRIADO" = 1 ]; then
+    echo "Desfazendo a instalação incompleta..." >&2
+    matar_wine; sleep 3; rm -rf "$APP"
+  fi
+  rm -rf "$TMP"
+}
+trap limpar EXIT
+trap 'exit 130' INT TERM
+
+baixar() { # url destino sha256
+  curl -fL --retry 5 --progress-bar -o "$2" "$1" || erro "falha ao baixar $1"
+  [ "$(shasum -a 256 "$2" | cut -d' ' -f1)" = "$3" ] || erro "a assinatura de $1 não confere."
+}
+
+rodar() { # segundos argumentos...: executa o app e espera ele terminar
+  local limite=$1 pid i; shift
+  "$APP/Contents/MacOS/launcher" "$@" >"$TMP/launcher.log" 2>&1 & pid=$!
+  for ((i = 0; i < limite; i++)); do kill -0 "$pid" 2>/dev/null || { wait "$pid" || true; return 0; }; sleep 1; done
+  erro "o Wine não terminou em $limite segundos."
+}
+
+# --- Montagem ---------------------------------------------------------------
+passo "Baixando o Wine e o modelo de app (270 MB)"
+baixar "$MOTOR_URL" "$TMP/motor.tar.xz" "$MOTOR_SHA"
+baixar "$MODELO_URL" "$TMP/modelo.tar.xz" "$MODELO_SHA"
+curl -fL --retry 5 -sS -o "$TMP/SteamSetup.exe" "$STEAM_URL" || erro "falha ao baixar a Steam."
+
+passo "Montando $NOME.app"
+tar -xf "$TMP/motor.tar.xz" -C "$TMP"
+tar -xf "$TMP/modelo.tar.xz" -C "$TMP"
+CRIADO=1
+mv "$TMP/$MODELO.app" "$APP"
+mv "$TMP/wswine.bundle" "$APP/Contents/SharedSupport/wine"
+
+PLIST="$APP/Contents/Info.plist"
+DISCO="$APP/Contents/SharedSupport/prefix/drive_c"
+STEAM="$DISCO/Program Files (x86)/Steam"
+ajustar() { plutil -replace "$1" "$2" "$3" "$PLIST"; }
+ajustar CFBundleName -string "$NOME"
+ajustar CFBundleIdentifier -string "com.SikarugirNavyWrapper.$(printf %s "$NOME" | shasum | cut -c1-12)"
+ajustar D3DMETAL -integer 1
+ajustar "Symlinks In User Folder" -integer 0
+
+passo "Criando o ambiente Windows (cerca de 1 minuto)"
+rodar 300 WSS-wineprefixcreate
+[ -f "$DISCO/../system.reg" ] || erro "o ambiente Windows não foi criado."
+
+# Na criação, o Sikarugir liga Mesa, Documentos etc. ao Mac; troca por pastas próprias.
+find "$DISCO/users/Sikarugir" -maxdepth 1 -type l | while IFS= read -r atalho; do
+  unlink "$atalho"; mkdir "$atalho"
+done
+
+passo "Instalando a Steam de Windows"
+mv "$TMP/SteamSetup.exe" "$DISCO/SteamSetup.exe"
+ajustar "Program Name and Path" -string "/SteamSetup.exe"
+ajustar "Program Flags" -string "/S"
+rodar 180
+# O launcher pode voltar antes de o instalador terminar.
+for ((i = 0; i < 120; i++)); do
+  [ -f "$STEAM/steam.exe" ] && ! pgrep -f 'SteamSetup\.exe' >/dev/null && break
+  sleep 1
+done
+[ -f "$STEAM/steam.exe" ] || erro "a Steam não foi instalada."
+rm "$DISCO/SteamSetup.exe"
+ajustar "Program Name and Path" -string "/Program Files (x86)/Steam/steam.exe"
+ajustar "Program Flags" -string ""
+
+# --- Primeira atualização da Steam ----------------------------------------
+# Em conexão lenta a Steam desiste de arquivos grandes e diz que "precisa estar
+# on-line". Aqui o curl baixa os pacotes que ela pediu e a Steam confere tudo.
+LOG="$STEAM/logs/bootstrap_log.txt"
+falhas() { if [ -f "$LOG" ]; then grep -c "Repeatedly failed" "$LOG" || true; else echo 0; fi; }
+completar_pacotes() {
+  mkdir -p "$STEAM/package"
+  grep -oE 'https://[A-Za-z0-9./_-]+\.zip[A-Za-z0-9._-]*' "$LOG" | sort -u | while IFS= read -r url; do
+    destino="$STEAM/package/${url##*/}"
+    [ -f "$destino" ] && continue
+    curl -fL --retry 5 -sS -o "$TMP/pacote" "$url" && mv "$TMP/pacote" "$destino" || true
+  done
+}
+
+passo "Abrindo a Steam e atualizando (alguns minutos)"
+for tentativa in 1 2 3 4; do
+  ANTES=$(falhas)
+  open "$APP"
+  for ((i = 0; i < 900; i++)); do
+    if grep -q "Starting message loop" "$STEAM/logs/webhelper.txt" 2>/dev/null; then PRONTO=1; break; fi
+    [ "$(falhas)" = "$ANTES" ] || break
+    sleep 1
+  done
+  [ "$PRONTO" = 0 ] || break
+  echo "A Steam não terminou de baixar (tentativa $tentativa). Completando os arquivos..."
+  matar_wine; sleep 5
+  completar_pacotes
+done
+[ "$PRONTO" = 1 ] || erro "a Steam não conseguiu se atualizar. Desligue a VPN e tente de novo."
+
+passo "Pronto!"
+echo "Entre na sua conta na janela da Steam e instale seus jogos."
+echo "Para abrir depois: $APP"
