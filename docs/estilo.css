@@ -98,6 +98,10 @@ legend { padding: 0; margin-bottom: 10px; color: var(--vapor); font-weight: 600;
 .perguntas details[open] summary::after { content: "−"; }
 .perguntas p { padding-bottom: 20px; max-width: 40em; }
 
+.apoio { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
+.apoio .botao { margin-block: 24px; }
+.apoio img { flex: none; border-radius: 12px; }
+
 .fim { padding: clamp(64px, 10vw, 128px) var(--lado); text-align: center; border-bottom: 1px solid var(--linha); }
 .fim h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); margin-bottom: 28px; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 48px; padding: 32px var(--lado) 48px; font-size: 0.9375rem; }
@@ -109,6 +113,7 @@ footer a { margin-right: 20px; }
   .topo nav a:not(:last-child) { display: none; }
   .tela { width: 88%; border-width: 7px 7px 6px; aspect-ratio: auto; padding: 28px 14px; }
   .corpo { padding: 12px 14px 16px; }
+  .apoio img { display: none; }
   .comando { flex-direction: column; }
   .comando button { min-height: 48px; border-left: 0; border-top: 1px solid var(--linha); }
 }

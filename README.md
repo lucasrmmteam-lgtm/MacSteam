@@ -110,6 +110,10 @@ cd MacSteam
 
 **Desinstalar:** apague o MacSteam e o app em `~/Applications/Sikarugir`. **Os jogos ficam dentro dele e são apagados junto.**
 
+## Apoie o projeto
+
+O MacSteam é grátis e vai continuar assim. Se ele te ajudou, você pode [doar pelo LivePix](https://livepix.gg/doomguy), por Pix ou cartão, na página **doomguy**. A doação não libera nada a mais no app.
+
 ## Créditos e licença
 
 Quem faz a parte difícil é o [Sikarugir](https://github.com/Sikarugir-App/Sikarugir), com Wine e o D3DMetal da Apple. O script é [MIT](LICENSE). O que ele baixa tem licença própria: Wine e Sikarugir, Steam (Valve) e D3DMetal (Apple, que [não permite uso comercial](https://github.com/Sikarugir-App/Sikarugir#readme)). Nada disso é distribuído aqui.
