@@ -18,16 +18,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26]
+        os: [macos-15, macos-26, macos-15-intel, macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sw_vers; sysctl -n machdep.cpu.brand_string; df -g "$HOME" | tail -1
       - run: arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+      - name: Download cortado não pode rodar nada
+        run: |
+          head -c 4000 instalar.sh > "$RUNNER_TEMP/cortado.sh"
+          if /bin/bash "$RUNNER_TEMP/cortado.sh" "Cortado" > "$RUNNER_TEMP/saida" 2>&1; then exit 1; fi
+          grep -q "syntax error" "$RUNNER_TEMP/saida"
       # As máquinas do GitHub são virtuais: aqui a Steam abre sem o D3DMetal.
-      - run: ./instalar.sh "Steam CI"
-        timeout-minutes: 8
+      - run: /bin/bash -c "$(cat instalar.sh)" -- "Steam CI" # igual ao comando do README
+        timeout-minutes: 12
         env:
           MACSTEAM_D3DMETAL: 0
       - name: Diagnóstico
@@ -51,4 +56,4 @@ jobs:
           D3D="$APP/Contents/SharedSupport/renderer/d3dmetal/external/D3DMetal.framework/Versions/A/D3DMetal"
           [ "$(stat -f %Lp "$APP")" = 700 ]
           [ -z "$(find "$APP/Contents/SharedSupport/prefix/drive_c/users/Sikarugir" -maxdepth 1 -type l)" ]
-          python3 -c 'import ctypes,sys; ctypes.CDLL(sys.argv[1]); print("D3DMetal carrega")' "$D3D"
+          [ "$(uname -m)" = x86_64 ] || python3 -c 'import ctypes,sys; ctypes.CDLL(sys.argv[1]); print("D3DMetal carrega")' "$D3D"

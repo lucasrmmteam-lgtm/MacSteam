@@ -2,6 +2,7 @@
 # Monta um app de Mac com a Steam de Windows (Wine + D3DMetal, via Sikarugir).
 # Uso: ./instalar.sh ["Nome do App"]
 set -euo pipefail
+{ # O bash só começa depois de ler até a chave final: download cortado não roda pela metade.
 
 NOME="${1:-Steam Windows}"
 PASTA="$HOME/Applications/Sikarugir"
@@ -20,14 +21,26 @@ erro()  { printf '\nERRO: %s\n' "$*" >&2; exit 1; }
 
 # --- Requisitos ---------------------------------------------------------
 case "$NOME" in ""|.*|*/*|*:*) erro "nome de app inválido: '$NOME'";; esac
-[ "$(uname -m)" = arm64 ] || erro "precisa de um Mac com Apple Silicon (M1 ou mais novo)."
 MACOS=$(sw_vers -productVersion)
-[ "${MACOS%%.*}" -ge 15 ] || erro "precisa do macOS 15 ou mais novo (exigência do D3DMetal da Apple)."
-arch -x86_64 /usr/bin/true 2>/dev/null || erro "falta o Rosetta. Instale com: softwareupdate --install-rosetta"
+IFS=. read -r MAIOR MENOR _ <<< "$MACOS.0"
+[ "$MAIOR" -gt 14 ] || { [ "$MAIOR" = 14 ] && [ "$MENOR" -ge 6 ]; } || erro "precisa do macOS 14.6 ou mais novo (este é o $MACOS)."
+[ "$MAIOR" -gt 14 ] || echo "AVISO: no macOS 14 ninguém testou ainda, e a Apple recomenda o 15 para jogos."
+[ "$MAIOR" -lt 28 ] || echo "AVISO: o macOS 28 reduz o Rosetta, e isto pode não funcionar."
+if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then
+  D3D=1
+  if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+    passo "Instalando o Rosetta, da Apple (ela pede para você aceitar a licença)"
+    softwareupdate --install-rosetta || true
+    arch -x86_64 /usr/bin/true 2>/dev/null || erro "falta o Rosetta. Instale com: softwareupdate --install-rosetta"
+  fi
+else
+  D3D=0
+  echo "AVISO: Mac com Intel é experimental: só jogos até DirectX 11, sem o D3DMetal da Apple."
+fi
 [ ! -e "$APP" ] || erro "já existe: $APP"
 # O launcher do Sikarugir espera qualquer Wine do Mac fechar antes de encerrar.
 # MACSTEAM_D3DMETAL=0 existe só para o teste no GitHub, que roda em máquina virtual.
-D3D=${MACSTEAM_D3DMETAL:-1}
+D3D=${MACSTEAM_D3DMETAL:-$D3D}
 [ "$D3D" = 0 ] || [ "$(sysctl -n kern.hv_vmm_present 2>/dev/null)" != 1 ] || erro "não funciona em máquina virtual (o D3DMetal da Apple exige um Mac de verdade)."
 ! pgrep -x wineserver >/dev/null || erro "há outro programa de Windows aberto (Wine, CrossOver...). Feche-o e tente de novo."
 mkdir -p "$PASTA"
@@ -49,9 +62,8 @@ limpar() {
 trap limpar EXIT
 trap 'exit 130' INT TERM
 
-baixar() { # url destino sha256
-  curl -fL --proto '=https' --retry 5 --progress-bar -o "$2" "$1" || erro "falha ao baixar $1"
-  [ "$(shasum -a 256 "$2" | cut -d' ' -f1)" = "$3" ] || erro "a assinatura de $1 não confere."
+conferir() { # arquivo sha256
+  [ "$(shasum -a 256 "$1" | cut -d' ' -f1)" = "$2" ] || erro "a assinatura de ${1##*/} não confere."
 }
 
 rodar() { # segundos argumentos...: executa o app e espera ele terminar
@@ -63,9 +75,12 @@ rodar() { # segundos argumentos...: executa o app e espera ele terminar
 
 # --- Montagem ---------------------------------------------------------------
 passo "Baixando o Wine e o modelo de app (270 MB)"
-baixar "$MOTOR_URL" "$TMP/motor.tar.xz" "$MOTOR_SHA"
-baixar "$MODELO_URL" "$TMP/modelo.tar.xz" "$MODELO_SHA"
-curl -fL --proto '=https' --retry 5 -sS -o "$TMP/SteamSetup.exe" "$STEAM_URL" || erro "falha ao baixar a Steam."
+curl -fL --proto '=https' --retry 5 --parallel --fail-early \
+  -o "$TMP/motor.tar.xz" "$MOTOR_URL" \
+  -o "$TMP/modelo.tar.xz" "$MODELO_URL" \
+  -o "$TMP/SteamSetup.exe" "$STEAM_URL" || erro "falha ao baixar. Confira a internet e tente de novo."
+conferir "$TMP/motor.tar.xz" "$MOTOR_SHA"
+conferir "$TMP/modelo.tar.xz" "$MODELO_SHA"
 
 passo "Montando $NOME.app"
 tar -xf "$TMP/motor.tar.xz" -C "$TMP"
@@ -145,3 +160,4 @@ done
 passo "Pronto!"
 echo "Entre na sua conta na janela da Steam e instale seus jogos."
 echo "Para abrir depois: $APP"
+exit 0; }
