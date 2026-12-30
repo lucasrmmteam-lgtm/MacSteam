@@ -4,7 +4,7 @@
 
 [![Teste](https://github.com/lucasrmmteam-lgtm/MacSteam/actions/workflows/teste.yml/badge.svg?branch=main)](https://github.com/lucasrmmteam-lgtm/MacSteam/actions/workflows/teste.yml)
 
-**A Steam de Windows no seu Mac, para tentar rodar jogos que não têm versão para Mac.** Grátis, sem máquina virtual e sem limite de tempo.
+**A Steam de Windows no seu Mac, para tentar rodar jogos que não têm versão para Mac.** Grátis, sem máquina virtual e sem limite de tempo. Conheça o [site do MacSteam](https://lucasrmmteam-lgtm.github.io/MacSteam/).
 
 ## Instalar
 
