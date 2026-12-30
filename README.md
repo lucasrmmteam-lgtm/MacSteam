@@ -2,13 +2,13 @@
 
 # MacSteam
 
-[![Teste](https://github.com/lucasrmmteam-lgtm/MacSteam/actions/workflows/teste.yml/badge.svg?branch=main)](https://github.com/lucasrmmteam-lgtm/MacSteam/actions/workflows/teste.yml)
+[![Teste](https://github.com/macsteamapp/MacSteam/actions/workflows/teste.yml/badge.svg?branch=main)](https://github.com/macsteamapp/MacSteam/actions/workflows/teste.yml)
 
-**A Steam de Windows no seu Mac, para tentar rodar jogos que não têm versão para Mac.** Grátis, sem máquina virtual e sem limite de tempo. Conheça o [site do MacSteam](https://lucasrmmteam-lgtm.github.io/MacSteam/).
+**A Steam de Windows no seu Mac, para tentar rodar jogos que não têm versão para Mac.** Grátis, sem máquina virtual e sem limite de tempo. Conheça o [site do MacSteam](https://macsteamapp.github.io/).
 
 ## Instalar
 
-### [⬇️ Baixar o MacSteam.dmg](https://github.com/lucasrmmteam-lgtm/MacSteam/releases/latest/download/MacSteam.dmg)
+### [⬇️ Baixar o MacSteam.dmg](https://github.com/macsteamapp/MacSteam/releases/latest/download/MacSteam.dmg)
 
 1. Abra o arquivo baixado e arraste o **MacSteam** para **Applications** (Aplicativos).
 2. Abra o MacSteam. Na primeira vez **o Mac vai bloquear**, porque o app não é registrado na Apple (o registro é pago). Feche o aviso, vá em **Ajustes do Sistema → Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim**.
@@ -20,7 +20,7 @@ Depois disso, é só abrir o **MacSteam** para entrar na Steam.
 <summary><b>Prefere o Terminal?</b> Uma linha, sem o bloqueio do Mac</summary>
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://github.com/lucasrmmteam-lgtm/MacSteam/releases/latest/download/instalar.sh)"
+/bin/bash -c "$(curl -fsSL https://github.com/macsteamapp/MacSteam/releases/latest/download/instalar.sh)"
 ```
 
 Para abrir depois, procure por **Steam Windows** no Spotlight.
@@ -57,7 +57,7 @@ Você também precisa de 10 GB livres, fora os jogos, e de fechar outros program
 |---|---|---|
 | Marvel Rivals | M5 Max, macOS 27.2 | Abre, entra na conta e joga online (dezembro de 2026) |
 
-**[Testou outro jogo? Conte aqui](https://github.com/lucasrmmteam-lgtm/MacSteam/issues/new?title=Jogo%3A%20&body=Jogo%3A%20%0AModelo%20do%20Mac%3A%20%0AVers%C3%A3o%20do%20macOS%3A%20%0AO%20que%20aconteceu%3A%20)**, funcionando ou não.
+**[Testou outro jogo? Conte aqui](https://github.com/macsteamapp/MacSteam/issues/new?title=Jogo%3A%20&body=Jogo%3A%20%0AModelo%20do%20Mac%3A%20%0AVers%C3%A3o%20do%20macOS%3A%20%0AO%20que%20aconteceu%3A%20)**, funcionando ou não.
 
 ## Antes de usar
 
@@ -101,7 +101,7 @@ Veja se a Steam do Mac não está baixando algo ao mesmo tempo.
 <summary>Baixar o projeto ou usar outro nome</summary>
 
 ```bash
-git clone https://github.com/lucasrmmteam-lgtm/MacSteam.git
+git clone https://github.com/macsteamapp/MacSteam.git
 cd MacSteam
 ./instalar.sh "Meus Jogos"
 ```

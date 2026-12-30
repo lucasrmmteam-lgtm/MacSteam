@@ -19,7 +19,7 @@ iconutil -c icns "$TMP/i.iconset" -o "$R/applet.icns"
 # O macOS prefere o ícone padrão do Assets.car, se ele existir.
 rm -f "$R/Assets.car"; plutil -remove CFBundleIconName "$PLIST" 2>/dev/null || true
 
-plutil -replace CFBundleIdentifier -string io.github.lucasrmmteam-lgtm.macsteam "$PLIST"
+plutil -replace CFBundleIdentifier -string io.github.macsteamapp.macsteam "$PLIST"
 plutil -replace CFBundleShortVersionString -string "$VERSAO" "$PLIST"
 plutil -replace CFBundleVersion -string "$VERSAO" "$PLIST"
 plutil -replace LSMinimumSystemVersion -string 14.6 "$PLIST"
